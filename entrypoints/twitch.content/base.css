@@ -1,0 +1,1668 @@
+/* twitch–minimal's one sheet.
+ *
+ * Twitch styles itself through semantic tokens (--color-background-base,
+ * --color-text-base, --color-border-base, --font-base …), so the sheet points
+ * those at a small palette of its own first, and only then shapes a handful of
+ * components. Everything is gated on html[data-tm], which the content script
+ * sets and removes.
+ *
+ * Hooks, all Twitch's own: BEM class names (side-nav-card__title,
+ * chat-line__message …), data-a-target and data-test-selector attributes, and
+ * the tw-root--theme-dark / -light class on <html>. data-tm-* are ours.
+ */
+
+/* ── 1. Palette ──────────────────────────────────────────────────────────────
+ * The same two grounds as x–minimal: warm grays, one accent. Twitch's own
+ * dark/light setting picks which one. */
+
+html.tw-root--theme-light,
+html .tw-root--theme-light {
+  --tm-bg: #ffffff;
+  --tm-surface: #ffffff;
+  --tm-surface-2: #f2f2ef;
+  --tm-ink: #151514;
+  --tm-ink-2: #62615c;
+  --tm-ink-3: #8a8983;
+  --tm-line: #e9e8e4;
+  --tm-line-2: #d9d8d3;
+  --tm-hover: rgba(21, 21, 20, 0.045);
+  --tm-accent: #f2541b;
+  --tm-shadow: 0 18px 50px rgba(17, 17, 17, 0.12), 0 2px 8px rgba(17, 17, 17, 0.05);
+}
+
+html.tw-root--theme-dark,
+html .tw-root--theme-dark {
+  /* Jet black and stark white. The grays for secondary text, hairlines and wells are
+   * neutral steps between the two, so nothing reads as tinted. */
+  --tm-bg: #000000;
+  --tm-surface: #0a0a0a;
+  --tm-surface-2: #141414;
+  --tm-ink: #ffffff;
+  --tm-ink-2: #a3a3a3;
+  --tm-ink-3: #737373;
+  --tm-line: #1f1f1f;
+  --tm-line-2: #2e2e2e;
+  --tm-hover: rgba(255, 255, 255, 0.06);
+  --tm-accent: #ff6b3d;
+  --tm-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+html {
+  --tm-sans: system-ui, sans-serif;
+  --tm-chat: 13px;
+  --tm-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tm-fast: 120ms;
+}
+html[data-tm-chatsize='12'] { --tm-chat: 12px; }
+html[data-tm-chatsize='14'] { --tm-chat: 14px; }
+html[data-tm-chatsize='15'] { --tm-chat: 15px; }
+html[data-tm-chatsize='16'] { --tm-chat: 16px; }
+
+/* ── 2. Twitch's tokens, re-pointed ────────────────────────────────────────────
+ * :not(#tm) lifts specificity over Twitch's own theme rules. */
+
+html[data-tm]:not(#tm),
+html[data-tm]:not(#tm) .tw-root--theme-dark,
+html[data-tm]:not(#tm) .tw-root--theme-light {
+  --font-base: var(--tm-sans);
+  --font-display: var(--tm-sans);
+
+  --color-background-body: var(--tm-bg);
+  --color-background-base: var(--tm-bg);
+  --color-background-alt: var(--tm-surface-2);
+  --color-background-alt-2: var(--tm-surface-2);
+  --color-background-float: var(--tm-surface);
+  --color-background-modal: var(--tm-surface);
+  --color-background-top-nav: var(--tm-bg);
+  --color-background-chat: var(--tm-bg);
+  --color-background-chat-alt: var(--tm-surface);
+  --color-background-chat-header: var(--tm-bg);
+  --color-background-social-column: var(--tm-bg);
+  --color-background-input: var(--tm-hover);
+  --color-background-input-focus: var(--tm-bg);
+  --color-background-hover: var(--tm-hover);
+  --color-background-interactable-hover: var(--tm-hover);
+  --color-background-interactable-active: var(--tm-hover);
+  --color-background-interactable-selected: var(--tm-ink);
+  --color-background-placeholder: var(--tm-surface-2);
+  --color-background-tag-default: transparent;
+  --color-background-tag-hover: var(--tm-hover);
+  --color-background-tooltip: var(--tm-ink);
+  --color-text-tooltip: var(--tm-bg);
+
+  --color-text-base: var(--tm-ink);
+  --color-text-alt: var(--tm-ink);
+  --color-text-alt-2: var(--tm-ink-2);
+  --color-text-hint: var(--tm-ink-3);
+  --color-text-label-optional: var(--tm-ink-3);
+  --color-text-input: var(--tm-ink);
+  --color-text-input-placeholder: var(--tm-ink-3);
+  --color-text-tag: var(--tm-ink-2);
+  --color-text-tab: var(--tm-ink-2);
+  --color-text-tab-active: var(--tm-ink);
+  --color-text-link: var(--tm-ink);
+  --color-text-link-hover: var(--tm-ink);
+  --color-text-link-active: var(--tm-ink);
+  --color-text-link-focus: var(--tm-ink);
+  --color-text-link-visited: var(--tm-ink);
+  --color-text-brand: var(--tm-ink);
+  --color-text-live: var(--tm-accent);
+  --color-text-button-text: var(--tm-ink);
+
+  --color-border-base: var(--tm-line);
+  --color-border-region: var(--tm-line);
+  --color-border-tab: var(--tm-line);
+  --color-border-tab-active: var(--tm-ink);
+  --color-border-tab-hover: var(--tm-ink-3);
+  --color-border-tab-focus: var(--tm-ink-2);
+  --color-border-tag: var(--tm-line-2);
+  --color-border-input: var(--tm-line-2);
+  --color-border-input-hover: var(--tm-ink-3);
+  --color-border-input-focus: var(--tm-ink-2);
+  --color-border-brand: var(--tm-ink-2);
+  --color-border-button-focus: var(--tm-ink-2);
+
+  /* Purple leaves the chrome: buttons are ink on the ground, live is the one accent.
+   * Video, emotes and thumbnails keep every color they have. */
+  --color-accent: var(--tm-ink);
+  --color-twitch-purple: var(--tm-ink);
+  --color-background-accent: var(--tm-ink);
+  --color-background-brand: var(--tm-ink);
+  --color-fill-brand: var(--tm-ink-2);
+  --color-background-button-primary-default: var(--tm-ink);
+  --color-background-button-primary-hover: color-mix(in srgb, var(--tm-ink) 86%, var(--tm-bg));
+  --color-background-button-primary-active: color-mix(in srgb, var(--tm-ink) 74%, var(--tm-bg));
+  --color-text-button-primary: var(--tm-bg);
+  --color-background-button-brand: var(--tm-ink);
+  --color-background-button-brand-hover: color-mix(in srgb, var(--tm-ink) 86%, var(--tm-bg));
+  --color-background-button-brand-active: color-mix(in srgb, var(--tm-ink) 74%, var(--tm-bg));
+  --color-text-button-brand: var(--tm-bg);
+  --color-background-button: var(--tm-ink);
+  --color-background-button-hover: color-mix(in srgb, var(--tm-ink) 86%, var(--tm-bg));
+  --color-background-button-active: color-mix(in srgb, var(--tm-ink) 74%, var(--tm-bg));
+  --color-text-button: var(--tm-bg);
+  --color-background-button-secondary-default: var(--tm-hover);
+  --color-background-button-secondary-hover: var(--tm-line);
+  --color-background-button-text-hover: var(--tm-hover);
+  --color-background-button-icon-primary-hover: var(--tm-hover);
+  --color-background-range-fill: var(--tm-ink-2);
+  --color-border-range-handle: var(--tm-ink-2);
+  --color-background-toggle-checked: var(--tm-ink);
+  --color-background-toggle-handle-checked: var(--tm-bg);
+  --color-border-toggle-checked: var(--tm-ink);
+  --color-background-input-checkbox-checked: var(--tm-ink);
+  --color-border-input-checkbox-checked: var(--tm-ink);
+  --color-fill-live: var(--tm-accent);
+  --color-background-live: var(--tm-accent);
+}
+
+/* ── 3. Ground and type ────────────────────────────────────────────────────── */
+
+html[data-tm]:not(#tm),
+html[data-tm] body {
+  background: var(--tm-bg) !important;
+  font-family: var(--tm-sans);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-tm] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tm-line-2) transparent;
+}
+html[data-tm] .tw-root--hover,
+html[data-tm] :is(input, textarea, button) {
+  font-family: var(--tm-sans);
+}
+
+/* Interface labels in lowercase. Names, titles, chat and tags keep their case. */
+html[data-tm][data-tm-case='lower'] :is(
+  [data-a-target='tw-core-button-label-text'],
+  .side-nav-header,
+  [data-a-target='side-nav-show-more-button'],
+  #chat-room-header-label,
+  [role='tab'],
+  .navigation-link,
+  [data-a-target='browse-link'],
+  [data-a-target='chat-send-button'],
+  .chat-wysiwyg-input__placeholder
+) {
+  text-transform: lowercase;
+}
+
+/* ── 4. Top bar ────────────────────────────────────────────────────────────── */
+
+html[data-tm] .top-nav,
+html[data-tm] [data-a-target='top-nav-container'] {
+  background: var(--tm-bg) !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--tm-line);
+}
+html[data-tm] .top-nav__prime,
+html[data-tm] [data-a-target='prime-offers-icon'],
+html[data-tm] .upsell-bottom-banner__coolcat,
+html[data-tm] [data-a-target='browse-banner-ad-slot'] {
+  display: none !important;
+}
+html[data-tm] .search-box input {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* ── 5. Left rail ──────────────────────────────────────────────────────────────
+ * One quiet index: name, then game in gray, viewers at the right in tabular
+ * figures, and a small accent dot for live. */
+
+html[data-tm] .side-nav,
+html[data-tm] .side-nav .side-bar-contents {
+  background: var(--tm-bg) !important;
+  box-shadow: none !important;
+}
+html[data-tm] .side-nav {
+  border-right: 1px solid var(--tm-line);
+}
+html[data-tm] .side-nav-header h2,
+html[data-tm] .side-nav-header h3 {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--tm-ink-3);
+}
+html[data-tm] .side-nav-card__link {
+  border-radius: 0;
+}
+html[data-tm] .side-nav-card__link:hover {
+  background: var(--tm-hover);
+}
+html[data-tm] .side-nav-card__title p {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--tm-ink);
+}
+html[data-tm] .side-nav-card__metadata p {
+  font-size: 12px;
+  color: var(--tm-ink-3);
+}
+html[data-tm] .side-nav-card__live-status,
+html[data-tm] .side-nav-card__live-status * {
+  font-size: 12px;
+  font-weight: 400 !important;
+  color: var(--tm-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+html[data-tm] .side-nav .tw-channel-status-indicator {
+  width: 5px !important;
+  height: 5px !important;
+  background: var(--tm-accent) !important;
+}
+/* Every picture in an expanded card: the channel's own, and the stacked faces of a
+ * shared (guest star) stream, whose wrappers carry no class of their own. */
+html[data-tm][data-tm-avatars='hide'] .side-nav:not(.side-nav--collapsed) .side-nav-card :is(.side-nav-card__avatar, div:has(> .tw-avatar)) {
+  display: none !important;
+}
+html[data-tm][data-tm-avatars='hide'] .side-nav:not(.side-nav--collapsed) .side-nav-card__link {
+  padding-left: 16px;
+}
+html[data-tm][data-tm-recs='hide'] .side-nav-section:is([aria-label*='Also Watch' i], [aria-label*='Recommended' i]) {
+  display: none !important;
+}
+
+/* ── 5a. Layout ─────────────────────────────────────────────────────────────────
+ * x–minimal's: a centered column, and the rail 60px to its left (176px of words plus
+ * 60px of air = 236px). The rail wants to stand at least 160px in from the window's
+ * edge, and the column narrows to give it that room, but never below 560px; on a
+ * window too small for both, the rail gives way first, down to 28px. Channel pages
+ * give the column the whole width, since video and chat need it, so there the rail
+ * stands at 72px. data-tm-page is set by ui.ts. */
+
+html {
+  --tm-col: 1120px;
+  --tm-rail-want: 160px;
+  --tm-col-w: min(var(--tm-col), max(min(560px, calc(100vw - 528px)), calc(100vw - 2 * (var(--tm-rail-want) + 236px))));
+  --tm-rail-left: max(28px, calc(50vw - var(--tm-col-w) / 2 - 236px));
+}
+html[data-tm-page='channel'] {
+  --tm-col: 100vw;
+  --tm-col-w: calc(100vw - 616px);
+  --tm-rail-left: 72px;
+}
+@media (min-width: 1000px) {
+  html[data-tm]:has(> twitch-minimal-ui)[data-tm-page='column'] main.twilight-main {
+    flex: none !important;
+    /* Everything right of the rail, less a 56px margin, up to 1600px: shelves fit
+     * more streams the wider they are. */
+    width: min(1600px, calc(100vw - var(--tm-rail-left) - 236px - 56px)) !important;
+    max-width: none !important;
+  }
+}
+
+/* ── 5b. Fold ──────────────────────────────────────────────────────────────────
+ * With the rail up (ui.ts, 1000px and wider), Twitch's top bar and sidebar step
+ * back. The bar leaves the page's flow and keeps only Twitch's mark and your
+ * account buttons, on one row above the rail; the sidebar stays in the page as an
+ * empty column the rail sits over, so Twitch keeps its channel list current for
+ * the rail to read. Below 1000px both are Twitch's own, restyled as above. */
+
+@media (min-width: 1000px) {
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav {
+    position: fixed !important;
+    /* The mark row: centered on 32px + 29px / 2, as x–minimal's. Twitch's logo sits 12px
+     * inside its link, so the link starts 12px left of the rail for the glyph to line up. */
+    top: 21px;
+    left: calc(var(--tm-rail-left) - 12px);
+    width: 196px !important;
+    height: 50px;
+    z-index: 2000;
+    background: transparent !important;
+    border: 0 !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav__menu {
+    width: 100%;
+    background: transparent !important;
+    justify-content: space-between;
+    padding: 0 !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav__menu > * {
+    flex: none !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+  /* Of the bar's three parts: the mark (from the first), not the search box (the
+   * second), and your buttons without the prime crown or "get bits" (the third). */
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav__menu > :first-child > :not([data-a-target='home-link'], .skip-to-dropdown),
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav__menu > :nth-child(2),
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) :is(.top-nav__prime, [data-a-target='top-nav-get-bits-button'], [data-a-target='signup-button']) {
+    display: none !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-upsell] {
+    display: none !important;
+  }
+  /* Notifications and whispers live in the rail as words; their icons stay in place, unseen,
+   * so the panels Twitch opens from them still open here by the rail. */
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-inbox] {
+    visibility: hidden !important;
+  }
+  /* …but a panel opened from one (Twitch draws it inside the same wrapper) shows. */
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-inbox] :is(.tw-balloon, [role='dialog'], [class*='balloon' i]) {
+    visibility: visible !important;
+  }
+  /* From the first frame, by CSS alone (the markers above come from ui.ts, a beat late):
+   * in your buttons' corner, everything beside your picture and "log in" steps out, so
+   * the ad-free and turbo pitches, notifications and whispers never flash in. They stay in
+   * the page, out of sight and out of the row, so the rail can still press them. */
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav__menu > :last-child > :not(:has([data-a-target='user-menu-toggle'], [data-a-target='login-button'])),
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav__menu > :last-child :has([data-a-target='user-menu-toggle'], [data-a-target='login-button']) > :not(:has([data-a-target='user-menu-toggle'], [data-a-target='login-button'])):not([data-a-target='user-menu-toggle'], [data-a-target='login-button']) {
+    position: absolute !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  /* Your buttons keep to the row: pushed to its right end, never past it. */
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) .top-nav__menu > :last-child {
+    display: flex;
+    justify-content: flex-end;
+    max-width: calc(196px - 48px);
+  }
+  html[data-tm]:has(> twitch-minimal-ui) .side-nav {
+    /* The rail's room: from the window's edge to 60px past the rail. */
+    width: calc(var(--tm-rail-left) + 236px) !important;
+    min-width: calc(var(--tm-rail-left) + 236px) !important;
+    border-right: 0 !important;
+    pointer-events: none;
+  }
+  html[data-tm]:has(> twitch-minimal-ui) .side-nav > * {
+    visibility: hidden !important;
+  }
+  html[data-tm][data-tm-theatre] .side-nav {
+    display: none !important;
+  }
+}
+
+/* ── 6. Channel page ───────────────────────────────────────────────────────── */
+
+html[data-tm] .channel-root__player-background,
+html[data-tm] .channel-root__info,
+html[data-tm] .channel-info-content {
+  background: var(--tm-bg) !important;
+}
+html[data-tm] [data-a-target='stream-title'] {
+  font-weight: 500;
+}
+html[data-tm] [data-a-target='stream-game-link'] {
+  color: var(--tm-ink-2) !important;
+}
+html[data-tm] [data-a-target='animated-channel-viewers-count'],
+html[data-tm] .live-time {
+  color: var(--tm-ink-2) !important;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+/* Buttons are words: follow, subscribe and gift lose their icons and their fill. */
+html[data-tm] :is([data-a-target='follow-button'], [data-a-target='unfollow-button'], [data-a-target='subscribe-button'], [data-a-target='gift-button']) :is(svg, .tw-svg, figure) {
+  display: none !important;
+}
+html[data-tm] :is([data-a-target='subscribe-button'], [data-a-target='gift-button']) {
+  background: transparent !important;
+  color: var(--tm-ink-2) !important;
+  box-shadow: inset 0 0 0 1px var(--tm-line-2) !important;
+}
+html[data-tm] :is([data-a-target='subscribe-button'], [data-a-target='gift-button']):hover {
+  color: var(--tm-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--tm-ink-3) !important;
+}
+html[data-tm] .about-section,
+html[data-tm] .about-section__panel {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-tm][data-tm-panels='hide'] .channel-panels {
+  display: none !important;
+}
+html[data-tm][data-tm-tags='hide'] .tw-tag {
+  display: none !important;
+}
+
+/* ── 7. Chat ───────────────────────────────────────────────────────────────── */
+
+html[data-tm] .right-column,
+html[data-tm] .chat-shell,
+html[data-tm] .stream-chat,
+html[data-tm] .chat-room {
+  background: var(--tm-bg) !important;
+}
+html[data-tm] .right-column {
+  border-left: 1px solid var(--tm-line) !important;
+}
+html[data-tm] .stream-chat-header {
+  border-bottom: 1px solid var(--tm-line) !important;
+  box-shadow: none !important;
+}
+html[data-tm] #chat-room-header-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tm-ink-3);
+}
+html[data-tm] .chat-scrollable-area__message-container {
+  font-family: var(--tm-sans);
+  font-size: var(--tm-chat);
+  line-height: 1.55;
+}
+html[data-tm] .chat-line__message,
+html[data-tm] [data-test-selector='user-notice-line'] {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  border-radius: 0;
+}
+html[data-tm] .chat-line__message:hover {
+  background: var(--tm-hover);
+}
+html[data-tm] .chat-line__message-highlight {
+  background: transparent !important;
+}
+html[data-tm] [data-a-target='chat-message-text'] {
+  color: var(--tm-ink);
+}
+html[data-tm] .chat-author__display-name {
+  font-weight: 600;
+}
+html[data-tm][data-tm-names='soft'] .chat-author__display-name {
+  filter: saturate(0.45) brightness(1.05);
+}
+html[data-tm].tw-root--theme-light[data-tm-names='soft'] .chat-author__display-name {
+  filter: saturate(0.5) brightness(0.8);
+}
+html[data-tm][data-tm-names='ink'] .chat-author__display-name {
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-badges='hide'] .chat-line__username-container [data-a-target='chat-badge'],
+html[data-tm][data-tm-badges='hide'] .chat-input__badge-carousel {
+  display: none !important;
+}
+/* Notices (subs, gifts, redemptions): no colored stripe or box, a hairline rule on the left. */
+html[data-tm] [data-test-selector='user-notice-line'] {
+  background: transparent !important;
+  border-left: 2px solid var(--tm-line-2) !important;
+  color: var(--tm-ink-2);
+}
+html[data-tm] .chat-line__message-body--highlighted {
+  background: var(--tm-surface-2) !important;
+  border: 0 !important;
+}
+
+/* The extras: leaderboard, pinned highlights, hype trains, callouts. */
+html[data-tm][data-tm-extras='hide'] :is(
+  .chat-room__content > div:has([class*='leaderboard']),
+  [class*='community-highlight'],
+  [class*='pinned-chat'],
+  [class*='hype-train'],
+  [data-test-selector='chat-private-callout-queue__callout-container'],
+  .animated-emotes-callout__image
+) {
+  display: none !important;
+}
+
+/* The composer: one hairline box, no purple focus ring. */
+html[data-tm] .chat-input,
+html[data-tm] .chat-input__buttons-container {
+  background: var(--tm-bg) !important;
+}
+html[data-tm] .chat-wysiwyg-input-box {
+  background: transparent !important;
+  border: 1px solid var(--tm-line-2) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+html[data-tm] .chat-wysiwyg-input-box:focus-within {
+  border-color: var(--tm-ink-3) !important;
+}
+
+/* ── 8. Browse and directory ─────────────────────────────────────────────────── */
+
+/* The games · irl · music … tiles are filled with Twitch's accent, which is ink here:
+ * a quiet well instead, with ink text. */
+html[data-tm] .vertical-selector {
+  background: var(--tm-surface-2) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm] .vertical-selector:hover {
+  background: var(--tm-line) !important;
+}
+
+html[data-tm] [data-a-target='preview-card-image-link'] {
+  border-radius: 6px;
+  overflow: hidden;
+}
+html[data-tm] [data-a-target='preview-card-channel-link'] h3,
+html[data-tm] [data-a-target='preview-card-title-link'] h3 {
+  font-weight: 500;
+}
+html[data-tm] [data-a-target='preview-card-game-link'] {
+  color: var(--tm-ink-3) !important;
+}
+
+/* ── 9. Stream cards ─────────────────────────────────────────────────────────
+ * Quiet, like a post in x–minimal: the thumbnail and three lines of text. No red
+ * LIVE stamp (a card here is live by being here), no lift or colored frame on
+ * hover, a small dark label for viewers, and the ⋮ menu only under the pointer. */
+
+/* The hover effect: the card stops lifting and its corner wedges and frame go. */
+html[data-tm] .tw-hover-accent-effect,
+html[data-tm] .tw-hover-accent-effect > * {
+  transform: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+html[data-tm] .tw-hover-accent-effect > div:not(:last-child) {
+  display: none !important;
+}
+html[data-tm] [data-a-target='preview-card-image-link'] {
+  transition: opacity var(--tm-fast) var(--tm-ease);
+}
+html[data-tm] article:hover [data-a-target='preview-card-image-link'] {
+  opacity: 0.88;
+}
+html[data-tm] [data-a-target='preview-card-image-link'] .tw-channel-status-text-indicator {
+  display: none !important;
+}
+html[data-tm] [data-a-target='preview-card-image-link'] .tw-media-card-stat {
+  padding: 2px 6px !important;
+  border-radius: 3px !important;
+  background: rgba(0, 0, 0, 0.62) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font: 400 11.5px/16px var(--tm-sans) !important;
+  font-variant-numeric: tabular-nums;
+}
+html[data-tm] [data-a-target='preview-card-image-link'] .tw-media-card-stat :is(svg, .tw-svg, figure) {
+  display: none !important;
+}
+
+/* Three lines: title in ink, channel in gray, game lighter still. */
+html[data-tm] [data-a-target='preview-card-title-link'] :is(h3, h4, p) {
+  font: 500 14px/20px var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm] p[data-a-target='preview-card-channel-link'],
+html[data-tm] [data-a-target='preview-card-channel-link'] > div > p {
+  font: 400 13px/19px var(--tm-sans) !important;
+  color: var(--tm-ink-2) !important;
+}
+html[data-tm] [data-a-target='preview-card-game-link'] {
+  font: 400 13px/19px var(--tm-sans) !important;
+}
+html[data-tm][data-tm-avatars='hide'] article div:has(> .preview-card-avatar) {
+  display: none !important;
+}
+html[data-tm] article button[aria-label*='option' i] {
+  opacity: 0;
+  transition: opacity var(--tm-fast) var(--tm-ease);
+}
+html[data-tm] article:hover button[aria-label*='option' i],
+html[data-tm] article button[aria-label*='option' i][aria-expanded='true'] {
+  opacity: 1;
+}
+
+/* Shelf headings and "show more": small and gray, like x–minimal's page titles and folds. */
+html[data-tm] main h2.tw-title,
+html[data-tm] main .tw-title h2 {
+  font: 500 15px/22px var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+  letter-spacing: 0 !important;
+}
+/* "show more" and "show all": a small gray word under the shelf, at the left like
+ * x's "show more", without Twitch's rules on either side (which doubled up with the
+ * last row's hairline). */
+html[data-tm] .show-more__move-up {
+  display: flex !important;
+  justify-content: flex-start !important;
+  margin: 0 !important;
+  padding: 14px 0 0 !important;
+}
+html[data-tm] .show-more__move-up > div:has(> .show-more__line) {
+  display: none !important;
+}
+html[data-tm] .show-more__move-up > div {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-tm] .show-more__move-up :is(button, a) {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+html[data-tm] .show-more__move-up :is(button, a) * {
+  font: 400 13px/20px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html[data-tm] .show-more__move-up :is(button, a):hover * {
+  color: var(--tm-ink) !important;
+}
+html[data-tm] .show-more__move-up [data-a-target='tw-core-button-label-text'] > div {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px;
+}
+html[data-tm] .show-more__move-up :is(svg, .tw-svg) {
+  width: 12px !important;
+  height: 12px !important;
+  fill: currentColor;
+}
+html[data-tm][data-tm-case='lower'] .show-more__move-up p {
+  text-transform: lowercase;
+}
+
+/* ── 9a. A steady width ──────────────────────────────────────────────────────
+ * Twitch picks how many streams a shelf shows from the shelf's width. With a
+ * scrollbar that takes room (a mouse plugged in, or "always show scrollbars"), a
+ * shelf getting taller adds the bar, the width drops, the shelf shows fewer streams,
+ * gets shorter, drops the bar, and round it goes: the page jitters. Reserve the
+ * bar's room whether it's showing or not. */
+
+html[data-tm] :is(.root-scrollable, .root-scrollable__content, .simplebar-scroll-content) {
+  scrollbar-gutter: stable !important;
+  /* And no scroll anchoring: when something above the fold changes height by a pixel,
+   * the browser nudges the scroll to compensate, the nudge re-lays the shelves, and
+   * the rows bob up and down a pixel at a time. */
+  overflow-anchor: none !important;
+}
+html[data-tm] .root-scrollable * {
+  overflow-anchor: none !important;
+}
+
+/* ── 9b. Home: shelves as a list ─────────────────────────────────────────────
+ * Twitch's shelves fit as many big thumbnails as the width allows, two in our column.
+ * Read like x's timeline instead: one row per stream, a small thumbnail at the left,
+ * the title, channel and game beside it, a hairline between rows. The autoplaying
+ * front-page carousel is a recommendation, so it goes with recommendations off. */
+
+html[data-tm][data-tm-recs='hide'] .front-page-carousel {
+  display: none !important;
+}
+html[data-tm] .tw-tower:has(> * [data-test-selector='shelf-card-selector'] article) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  column-gap: 40px;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html[data-tm] .tw-tower:has(> * [data-test-selector='shelf-card-selector'] article) > * {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] {
+  margin: 0 !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] article {
+  flex-direction: row-reverse !important;
+  /* Top-aligned: a row whose height wavers by a pixel doesn't move its words. */
+  align-items: flex-start !important;
+  gap: 16px;
+  padding: 12px 0 !important;
+  border-bottom: 1px solid var(--tm-line);
+}
+/* No air between rows but the row's own: Twitch's wrappers carry margins and a tag line. */
+html[data-tm] .tw-tower:has(> * [data-test-selector='shelf-card-selector'] article) div:has(article) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] article div:has(> div > .tw-tag),
+html[data-tm] [data-test-selector='shelf-card-selector'] article div:has(> .tw-tag) {
+  display: none !important;
+}
+/* The thumbnail: 176px, 16:9. */
+html[data-tm] [data-test-selector='shelf-card-selector'] article > div:last-child {
+  flex: 0 0 176px !important;
+  width: 176px !important;
+  margin: 0 !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] article > div:last-child img {
+  border-radius: 4px;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] .tw-media-card-stat {
+  font-size: 11px !important;
+  line-height: 16px !important;
+  padding: 0 5px !important;
+}
+/* The words. */
+html[data-tm] [data-test-selector='shelf-card-selector'] article > div:first-child {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] article > div:first-child > div {
+  padding: 0 !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] [data-a-target='preview-card-title-link'] {
+  font: 500 15px/22px var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] p[data-a-target='preview-card-channel-link'],
+html[data-tm] [data-test-selector='shelf-card-selector'] [data-a-target='preview-card-game-link'] {
+  font: 400 13px/20px var(--tm-sans) !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] p[data-a-target='preview-card-channel-link'] {
+  color: var(--tm-ink-2) !important;
+}
+html[data-tm] [data-test-selector='shelf-card-selector'] [data-a-target='preview-card-game-link'] {
+  color: var(--tm-ink-3) !important;
+}
+/* Category shelves stay a row of box art, but small: 120px each, the size Twitch's
+ * 188 × 250 art is sharp at, with as many as fit and no stretching. */
+html[data-tm] .tw-tower:has(> * [data-test-selector='shelf-card-selector']):not(:has(article)) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 20px 16px;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+html[data-tm] .tw-tower:has(> * [data-test-selector='shelf-card-selector']):not(:has(article)) > * {
+  flex: 0 0 120px !important;
+  width: 120px !important;
+  max-width: 120px !important;
+  padding: 0 !important;
+}
+html[data-tm] .game-card :is(h2, h3, [data-a-target='tw-card-title']) {
+  font: 500 13px/18px var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm] .game-card p {
+  font: 400 12px/16px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+}
+html[data-tm] .game-card .tw-tag {
+  display: none !important;
+}
+
+/* Shelf headings: Twitch sets "Live channels" as a link at one size and "we think
+ * you'll like" at another; one line, one size. */
+html[data-tm] h2:has(> a.tw-link),
+html[data-tm] h2:has(> a.tw-link) > * {
+  font: 500 15px/22px var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-case='lower'] h2:has(> a.tw-link) {
+  text-transform: lowercase;
+}
+
+/* ── 10. Notifications as a page ─────────────────────────────────────────────
+ * Twitch's notifications open in a small popover. With the rail up, that popover
+ * becomes a page: it fills everything right of the rail, on the ground color, with
+ * its content in x–minimal's 640px column. ui.ts finds the panel (data-tm-panel)
+ * and frees it from anything that would pin it (data-tm-unpin). It's still Twitch's
+ * panel, so a click elsewhere, its ✕, or any rail word closes it. */
+
+@media (min-width: 1000px) {
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-unpin] {
+    transform: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    contain: none !important;
+    will-change: auto !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] {
+    position: fixed !important;
+    inset: 0 0 0 calc(var(--tm-rail-left) + 236px) !important;
+    width: auto !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    /* The same room on the right as the rail takes on the left, so the column sits
+     * where every other page's column sits: centered in the window. */
+    padding: 0 calc(var(--tm-rail-left) + 236px) 0 0 !important;
+    transform: none !important;
+    overflow: hidden !important;
+    background: var(--tm-bg) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    z-index: 2147482000 !important;
+    visibility: visible !important;
+  }
+  /* Inside, one 640px column with a hairline down each side, x's way. Twitch's 400 × 606
+   * card lets go of its size. */
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] > *,
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] .tw-transition {
+    width: 640px !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] > * {
+    border-left: 1px solid var(--tm-line) !important;
+    border-right: 1px solid var(--tm-line) !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] :is(.tw-transition, [data-test-selector='center-window__balloon'], .center-window),
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] > * {
+    /* The full height, not "auto": Twitch's list scrolls inside a box that fills the card
+     * (and loads older notifications as that box scrolls). */
+    height: 100vh !important;
+    max-height: none !important;
+    transform: none !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] :is([data-test-selector='center-window__balloon'], .center-window) {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  /* No scrollbars: one appearing (the second tab is longer) nudged the whole column. */
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel], html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] * {
+    scrollbar-width: none !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] *::-webkit-scrollbar {
+    display: none !important;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] * {
+    max-height: none !important;
+    box-shadow: none !important;
+    border-radius: 0;
+  }
+  html[data-tm]:has(> twitch-minimal-ui):not([data-tm-theatre]) [data-tm-panel] :is(div, section, ul, header) {
+    background-color: transparent !important;
+  }
+}
+
+/* ── 10b. Notifications, set like x's own notifications page ─────────────────────
+ * The title at the left with only small gray buttons at the right; tabs as two
+ * words close together (the current one white, no underline) over one hairline;
+ * then rows: a 44px gutter holding the unread dot, the picture on its own line,
+ * the text under it with its time in gray, and a hairline that starts where the
+ * text starts. Twitch's section labels stay, small and gray. */
+
+html[data-tm] [data-tm-panel] .center-window {
+  display: flex !important;
+  flex-direction: column !important;
+}
+html[data-tm] [data-tm-panel] .center-window__short-scrollable-area {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* Header: title flush left, buttons at the right, no rule. */
+html[data-tm] [data-tm-panel] .tw-popover-header {
+  height: auto !important;
+  padding: 12px 0 0 !important;
+  gap: 2px;
+  align-items: center !important;
+  border: 0 !important;
+}
+html[data-tm] [data-tm-panel] .tw-popover-header > div:has(> h2) {
+  order: 0;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+html[data-tm] [data-tm-panel] .tw-popover-header h2 {
+  margin: 0 !important;
+  font: 500 17px/24px var(--tm-sans) !important;
+  letter-spacing: -0.01em;
+  color: var(--tm-ink) !important;
+  text-align: left !important;
+}
+html[data-tm][data-tm-case='lower'] [data-tm-panel] .tw-popover-header h2,
+html[data-tm][data-tm-case='lower'] [data-tm-panel] [role='tab'] p,
+html[data-tm][data-tm-case='lower'] [data-tm-panel] .center-window__section-header {
+  text-transform: lowercase;
+}
+html[data-tm] [data-tm-panel] .tw-popover-header__icon-slot--left { order: 1; margin: 0 !important; }
+html[data-tm] [data-tm-panel] .tw-popover-header__icon-slot--right { order: 2; margin: 0 !important; }
+html[data-tm] [data-tm-panel] .tw-popover-header__icon-slot--left:not(:has(button)) { display: none !important; }
+html[data-tm] [data-tm-panel] .tw-popover-header button {
+  width: 30px !important;
+  height: 30px !important;
+  color: var(--tm-ink-2) !important;
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel] .tw-popover-header button:hover { color: var(--tm-ink) !important; }
+html[data-tm] [data-tm-panel] .tw-popover-header button :is(.tw-svg, svg) {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Tabs: words, 28px apart, at the left; one hairline under them all. */
+html[data-tm] [data-tm-panel] .tw-tabs,
+html[data-tm] [data-tm-panel] .tw-tabs > div {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+html[data-tm] [data-tm-panel] .tw-tabs {
+  margin-top: 26px !important;
+  border-bottom: 1px solid var(--tm-line);
+}
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__tabs'] {
+  display: flex !important;
+  gap: 28px;
+  width: auto !important;
+  padding: 0 !important;
+  justify-content: flex-start !important;
+  grid-template-columns: none !important;
+}
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__tabs'] > li,
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__tabs'] [role='tab'],
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__tabs'] [role='tab'] div {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  justify-content: flex-start !important;
+}
+html[data-tm] [data-tm-panel] [role='tab'] {
+  padding: 0 0 14px !important;
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel] [role='tab'] p {
+  font: 400 14px/20px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+}
+html[data-tm] [data-tm-panel] [role='tab'][aria-selected='true'] p,
+html[data-tm] [data-tm-panel] [role='tab']:hover p {
+  color: var(--tm-ink) !important;
+}
+/* Twitch's bar under the current tab: gone. */
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__tabs'] > li > div:last-child {
+  display: none !important;
+}
+
+/* The list: one column the full width of the page, not Twitch's centered strip. */
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__content'] {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__content'] > div {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html[data-tm] [data-tm-panel] div:has(> .center-window__section-header) {
+  padding: 0 0 0 44px !important;
+  margin: 24px 0 0 !important;
+}
+html[data-tm] [data-tm-panel] .center-window__section-header {
+  font: 400 12px/16px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+}
+
+/* Rows. */
+html[data-tm] [data-tm-panel] .persistent-notification {
+  position: relative;
+}
+/* The hairline under a row starts where its text does. */
+html[data-tm] [data-tm-panel] .persistent-notification::after {
+  content: '';
+  position: absolute;
+  left: 44px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--tm-line);
+}
+html[data-tm] [data-tm-panel] .persistent-notification a {
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification a:hover {
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__area {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 10px;
+  padding: 18px 40px 18px 44px !important;
+}
+html[data-tm] [data-tm-panel] [class*='persistent-notification__card-image'] {
+  position: static !important;
+  flex: none !important;
+  width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__card-image,
+html[data-tm] [data-tm-panel] .persistent-notification__card-image * {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  overflow: hidden;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__card-image img {
+  object-fit: cover;
+}
+/* Unread: the dot, in the gutter, level with the picture's middle. */
+html[data-tm] [data-tm-panel] .persistent-notification__card-image-unread::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 32px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tm-accent);
+}
+html[data-tm] [data-tm-panel] .persistent-notification__area > div:last-child {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__body {
+  display: block !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__body p {
+  font: 400 15px/22px var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__body strong {
+  font-weight: 500 !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__area > div:last-child > div:last-child {
+  margin: 4px 0 0 !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__detail-text {
+  font: 400 14px/20px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+}
+/* Delete: only under the pointer, at the row's top right. */
+html[data-tm] [data-tm-panel] .persistent-notification__delete {
+  position: absolute !important;
+  top: 18px;
+  right: 0;
+  opacity: 0;
+  transition: opacity var(--tm-fast) var(--tm-ease);
+}
+html[data-tm] [data-tm-panel] .persistent-notification:hover .persistent-notification__delete {
+  opacity: 1;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__delete button {
+  color: var(--tm-ink-3) !important;
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__delete button:hover {
+  color: var(--tm-ink) !important;
+}
+html[data-tm] [data-tm-panel] .center-window__content-footer {
+  display: none !important;
+}
+
+/* 10c. What the first pass missed. */
+
+/* The title: Twitch centers it with a spacer on each side; take every wrapper of the
+ * h2 to the left and let it grow. */
+html[data-tm] [data-tm-panel] .tw-popover-header {
+  padding: 22px 16px 0 20px !important;
+  justify-content: flex-start !important;
+}
+html[data-tm] [data-tm-panel] .tw-popover-header :is(div, span):has(h2) {
+  position: static !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: left !important;
+}
+html[data-tm] [data-tm-panel] .tw-popover-header > :not(:has(h2)) {
+  flex: 0 0 auto !important;
+}
+/* The left slot holds a back arrow on some tabs; let it sit after the title so the
+ * title never moves. */
+html[data-tm] [data-tm-panel] .tw-popover-header__icon-slot--left {
+  order: 1 !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+html[data-tm] [data-tm-panel] .tw-tabs {
+  padding: 0 20px !important;
+  box-sizing: border-box;
+}
+
+/* Text: the full width of the column, not a 360px strip. */
+html[data-tm] [data-tm-panel] .persistent-notification__area > :not([class*='card-image']),
+html[data-tm] [data-tm-panel] .persistent-notification__area > :not([class*='card-image']) *:not(strong, a, span, img, svg) {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__area {
+  padding: 16px 20px 16px 44px !important;
+  gap: 8px;
+}
+html[data-tm] [data-tm-panel] .persistent-notification__delete {
+  top: 14px;
+  right: 12px;
+}
+html[data-tm] [data-tm-panel] div:has(> .center-window__section-header) {
+  margin: 20px 0 4px !important;
+}
+
+/* Pictures: gray until the row is pointed at, so Twitch's purple glyphs and loot
+ * icons don't shout. Nothing larger than the row's own picture. */
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__content'] :is(img, svg, figure) {
+  filter: grayscale(1);
+  opacity: 0.8;
+  transition: filter var(--tm-fast) var(--tm-ease), opacity var(--tm-fast) var(--tm-ease);
+}
+html[data-tm] [data-tm-panel] .persistent-notification:hover :is(img, svg, figure) {
+  filter: none;
+  opacity: 1;
+}
+html[data-tm] [data-tm-panel] [data-test-selector='center-window__content'] :is(img, svg):not(button *) {
+  max-width: 32px !important;
+  max-height: 32px !important;
+}
+
+/* ── 10d. Whispers, as a page beside notifications ─────────────────────────────
+ * Same page and column (section 10). Inside: the title at the left with gray buttons
+ * at the right, a rounded search field like x's, then the conversations, one row each
+ * with a hairline, and a quiet line when there are none. */
+
+html[data-tm] [data-tm-panel='whispers'] .tw-transition > div {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 2px;
+  height: auto !important;
+  padding: 22px 16px 0 20px !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__header > div:first-child {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__header p {
+  font: 500 17px/24px var(--tm-sans) !important;
+  letter-spacing: -0.01em;
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-case='lower'] [data-tm-panel='whispers'] .whispers-threads-box__header p {
+  text-transform: lowercase;
+}
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__header button {
+  width: 30px !important;
+  height: 30px !important;
+  color: var(--tm-ink-2) !important;
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__header button:hover {
+  color: var(--tm-ink) !important;
+}
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__header :is(.tw-svg, svg) {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Search: a rounded field on the surface color, no border until it has focus. */
+html[data-tm] [data-tm-panel='whispers'] div:has(> div > [data-a-target='whisper-search-input']) {
+  padding: 20px 20px 12px !important;
+  border-bottom: 1px solid var(--tm-line);
+  height: auto !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [data-a-target='whisper-search-input'] {
+  width: 100% !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [data-a-target='whisper-search-input'] input {
+  height: 40px !important;
+  padding-left: 40px !important;
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  background: var(--tm-surface-2) !important;
+  color: var(--tm-ink) !important;
+  font: 400 14px/20px var(--tm-sans) !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [data-a-target='whisper-search-input'] input:focus {
+  border-color: var(--tm-ink-3) !important;
+  background: var(--tm-bg) !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [data-a-target='whisper-search-input'] input::placeholder {
+  color: var(--tm-ink-3) !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [data-a-target='whisper-search-input'] .tw-input__icon {
+  height: 40px !important;
+  width: 40px !important;
+  left: 2px;
+  color: var(--tm-ink-3) !important;
+}
+
+/* The conversations. */
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__scrollable-area {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+html[data-tm] [data-tm-panel='whispers'] .whispers-threads-box__scrollable-area .scrollable-area {
+  height: 100% !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [role='list'] > :not(.scrollable-trigger__wrapper) {
+  border-bottom: 1px solid var(--tm-line);
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [role='list'] > :not(.scrollable-trigger__wrapper) :is(a, button, [role='button']) {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+  background: transparent !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [role='list'] > :not(.scrollable-trigger__wrapper):hover {
+  background: var(--tm-hover) !important;
+}
+html[data-tm] [data-tm-panel='whispers'] [role='list'] p {
+  font-family: var(--tm-sans) !important;
+}
+/* None yet. */
+html[data-tm] [data-tm-panel='whispers'] [role='list']:not(:has(> :not(.scrollable-trigger__wrapper)))::before {
+  content: 'no whispers yet';
+  display: block;
+  padding: 28px 20px;
+  font: 400 14px/20px var(--tm-sans);
+  color: var(--tm-ink-3);
+}
+
+/* ── 10e. The account menu, as a palette ──────────────────────────────────────
+ * Your picture opens Twitch's account menu. With the rail up its rows open in the ⌘K
+ * palette instead (ui.ts). Without the rail, Twitch's dropdown keeps x–minimal's rows:
+ * 14px words, no icons, a faint fill under the pointer, hairlines between the groups. */
+
+@media (min-width: 1000px) {
+  /* With the rail up, the menu's rows are shown in the palette (ui.ts); Twitch's own menu
+   * stays mounted, so its rows still work, but out of sight. */
+  html[data-tm]:has(> twitch-minimal-ui) [data-tm-menu] {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+/* Below that, Twitch's own dropdown, with x–minimal's rows. */
+html[data-tm] [data-tm-menu] :is(div, section, ul, li, nav):not(.tw-toggle, .tw-toggle *) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  max-height: none !important;
+}
+html[data-tm] [data-tm-menu] :is(div, section, ul, nav):not(:has(*)) {
+  border-radius: 0 !important;
+}
+/* Rows. */
+/* Every box that holds rows spans the palette, so rows and rules run edge to edge. */
+html[data-tm] [data-tm-menu] :is(div, section, ul, nav, li):has(a, button, label) {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+html[data-tm] [data-tm-menu] :is(a, button):not(.tw-toggle *, [role='switch']) {
+  min-height: 36px;
+  padding: 0 18px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm] [data-tm-menu] :is(a, button):hover {
+  background: var(--tm-hover) !important;
+}
+html[data-tm] [data-tm-menu] :is(p, span, label, div) {
+  font-family: var(--tm-sans) !important;
+}
+html[data-tm] [data-tm-menu] :is(a, button, label):not(.tw-toggle *) :is(p, span, div:not(:has(*))) {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-case='lower'] [data-tm-menu] :is(a, button, label):not(:has(.tw-avatar, img), .tw-toggle *) {
+  text-transform: lowercase;
+}
+html[data-tm] [data-tm-menu] :is(a, button) :is(.tw-svg, svg):not(.tw-avatar *) {
+  width: 18px !important;
+  height: 18px !important;
+  color: var(--tm-ink-2) !important;
+  fill: currentColor;
+}
+html[data-tm] [data-tm-menu] :is(a, button):hover :is(.tw-svg, svg) {
+  color: var(--tm-ink) !important;
+}
+/* Your picture and name at the top: a 32px circle, the name in 500. */
+html[data-tm] [data-tm-menu] .tw-avatar,
+html[data-tm] [data-tm-menu] .tw-avatar img {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+}
+html[data-tm] [data-tm-menu] :is(a, button, div):has(> div > .tw-avatar, > .tw-avatar) :is(p, h4, h5) {
+  font-weight: 500 !important;
+}
+/* Group rules: one hairline, a little air. */
+html[data-tm] [data-tm-menu] :is([role='separator'], hr) {
+  height: 0 !important;
+  margin: 6px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--tm-line) !important;
+  background: none !important;
+}
+/* The dark theme row isn't a link: line it up with the rows above, and leave Twitch's
+ * switch as it draws it. */
+html[data-tm] [data-tm-menu] :has(a, button) > div:has(.tw-toggle):not(:has(a, button:not(.tw-toggle *))) {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 36px;
+  padding: 0 18px !important;
+}
+html[data-tm] [data-tm-menu] :has(a, button) > div:has(.tw-toggle):not(:has(a, button:not(.tw-toggle *))) div:not(.tw-toggle, .tw-toggle *) {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+/* No icons: the rows are words alone. Twitch's switch and your picture stay. */
+html[data-tm] [data-tm-menu] :is(.tw-svg, svg):not(.tw-toggle *, .tw-avatar *),
+html[data-tm] [data-tm-menu] div:has(> .tw-svg:only-child):not(.tw-toggle *, .tw-avatar *) {
+  display: none !important;
+}
+/* "Beta" and other pills: gone. */
+html[data-tm] [data-tm-menu] :is(.tw-pill, [class*='Pill']) {
+  display: none !important;
+}
+
+/* Unread items marked by a gray rule instead of purple. */
+html[data-tm] [data-tm-panel] * {
+  border-left-color: var(--tm-line-2) !important;
+}
+
+/* ── 11. Inside the sheet ─────────────────────────────────────────────────────
+ * Your pages (drops, settings, subscriptions, wallet) open from the account palette in a
+ * frame (ui.ts), where index.ts sets data-tm-frame. There: no bar, no sidebar, no player,
+ * just the page, in x–minimal's voice. */
+
+html[data-tm][data-tm-frame] :is(.top-nav, nav.top-nav, .side-nav, #twilight-sticky-footer-root, .persistent-player, [data-a-target='side-nav-bar']) {
+  display: none !important;
+}
+html[data-tm][data-tm-frame] main.twilight-main {
+  width: 100% !important;
+  max-width: none !important;
+  flex: 1 1 auto !important;
+}
+html[data-tm][data-tm-frame] .root-scrollable {
+  scrollbar-width: none;
+}
+html[data-tm][data-tm-frame] main :is(h1, h2) {
+  font: 500 17px/24px var(--tm-sans) !important;
+  letter-spacing: -0.01em !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-frame] main :is(h3, h4, h5, th) {
+  font-family: var(--tm-sans) !important;
+  font-weight: 500 !important;
+}
+html[data-tm][data-tm-frame] main :is(.tw-pill, [class*='Pill']) {
+  display: none !important;
+}
+html[data-tm][data-tm-frame] main :is(table, thead, tbody, tr, th, td) {
+  background: transparent !important;
+  border-color: var(--tm-line) !important;
+}
+html[data-tm][data-tm-frame] main th {
+  color: var(--tm-ink-3) !important;
+  font-weight: 400 !important;
+  font-size: 12px !important;
+}
+html[data-tm][data-tm-frame] main :is(input[type='text'], input[type='search'], input[type='url'], input[type='email'], input:not([type]), textarea, select) {
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  background: var(--tm-surface-2) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-frame] main :is(input, textarea, select):focus {
+  border-color: var(--tm-ink-3) !important;
+  background: var(--tm-bg) !important;
+}
+
+/* 11b. The palette's voice. A page in the palette reads like the palette's own list:
+ * its title is already in the bar, section headings are the list's small gray group
+ * labels, words are 14px, notes 13px gray, and tabs and buttons are the tune chips. */
+html[data-tm][data-tm-frame],
+html[data-tm][data-tm-frame] body {
+  background: var(--tm-bg) !important;
+}
+html[data-tm][data-tm-frame] main h1 {
+  display: none !important;
+}
+html[data-tm][data-tm-frame] main :is(h2, h3) {
+  font: 400 12px/16px var(--tm-sans) !important;
+  letter-spacing: 0 !important;
+  color: var(--tm-ink-3) !important;
+  text-transform: none;
+}
+html[data-tm][data-tm-case='lower'][data-tm-frame] main :is(h2, h3) {
+  text-transform: lowercase;
+}
+html[data-tm][data-tm-frame] main :is(h4, h5, h6, strong) {
+  font: 500 14px/20px var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-frame] main :is(p, li, td) {
+  font: 400 13px/20px var(--tm-sans) !important;
+  color: var(--tm-ink-2) !important;
+}
+html[data-tm][data-tm-frame] main a:not([role='tab']):not(:has(img)) {
+  color: var(--tm-ink) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--tm-line-2) !important;
+}
+html[data-tm][data-tm-frame] main a:not([role='tab']):hover {
+  text-decoration-color: var(--tm-ink-3) !important;
+}
+/* Tabs: the tune chips. */
+html[data-tm][data-tm-frame] main [role='tablist'] {
+  gap: 2px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html[data-tm][data-tm-frame] main [role='tablist'] > * {
+  flex: none !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+html[data-tm][data-tm-frame] main [role='tab'] {
+  padding: 7px 8px 8px !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html[data-tm][data-tm-frame] main [role='tab'] * {
+  font: 400 12.5px/1 var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+  padding: 0 !important;
+}
+html[data-tm][data-tm-frame] main [role='tab']:hover {
+  background: color-mix(in srgb, var(--tm-ink) 7%, transparent) !important;
+}
+html[data-tm][data-tm-frame] main [role='tab']:hover * {
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-frame] main [role='tab'][aria-selected='true'] {
+  background: color-mix(in srgb, var(--tm-ink) 12%, transparent) !important;
+}
+html[data-tm][data-tm-frame] main [role='tab'][aria-selected='true'] * {
+  color: var(--tm-ink) !important;
+  font-weight: 500 !important;
+}
+/* Twitch's underline under the current tab. */
+html[data-tm][data-tm-frame] main [role='tablist'] :is([class*='Indicator'], [class*='indicator']),
+html[data-tm][data-tm-frame] main [role='tab'] ~ div:not(:has(*)),
+html[data-tm][data-tm-frame] main [role='tab']::after {
+  display: none !important;
+}
+/* Buttons with words: chips too. The main action keeps a faint fill. */
+html[data-tm][data-tm-frame] main :is(button, a)[class*='ScCoreButton']:not([class*='ButtonIcon']) {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 7px 10px 8px !important;
+  border-radius: 4px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--tm-ink) 7%, transparent) !important;
+  color: var(--tm-ink) !important;
+}
+html[data-tm][data-tm-frame] main :is(button, a)[class*='ScCoreButton']:not([class*='ButtonIcon']):hover {
+  background: color-mix(in srgb, var(--tm-ink) 12%, transparent) !important;
+}
+html[data-tm][data-tm-frame] main :is(button, a)[class*='ScCoreButton']:not([class*='ButtonIcon']) * {
+  font: 400 12.5px/1 var(--tm-sans) !important;
+  color: var(--tm-ink) !important;
+  text-decoration: none !important;
+}
+html[data-tm][data-tm-frame] main :is(button, a)[class*='ScCoreButton']:not([class*='ButtonIcon']) :is(svg, .tw-svg) {
+  display: none !important;
+}
+html[data-tm][data-tm-frame] main :is(button, a)[class*='ScCoreButton']:disabled {
+  opacity: 0.45;
+}
+/* Boxes: a hairline, no fill, the palette's 8px corners. */
+html[data-tm][data-tm-frame] main :is([class*='Card'], [class*='Border'], [class*='Balloon'], table) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: var(--tm-line) !important;
+  border-radius: 8px !important;
+}
+html[data-tm][data-tm-frame] main [data-tm-dup] {
+  display: none !important;
+}
+/* A chip's icon is gone, and so is the room it kept. */
+html[data-tm][data-tm-frame] main :is(button, a)[class*='ScCoreButton']:not([class*='ButtonIcon']) :is([class*='Icon'], div:has(> .tw-svg), div:has(> svg)) {
+  display: none !important;
+}
+html[data-tm][data-tm-frame] main :is(button, a)[class*='ScCoreButton']:not([class*='ButtonIcon']) [class*='ButtonLabel'] {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+/* Fields: the palette's 14px, a 36px row, labels as small gray captions above. */
+html[data-tm][data-tm-frame] main label {
+  font: 400 12px/16px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+  margin-bottom: 6px !important;
+}
+html[data-tm][data-tm-frame] main :is(input, select, textarea, .tw-input, .tw-select) {
+  font: 400 14px/20px var(--tm-sans) !important;
+  letter-spacing: 0 !important;
+}
+html[data-tm][data-tm-frame] main :is(input:not([type='checkbox'], [type='radio'], [type='range']), select) {
+  height: 36px !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html[data-tm][data-tm-frame] main :is(.tw-input__icon, [class*='InputIcon']) {
+  color: var(--tm-ink-3) !important;
+}
+html[data-tm][data-tm-frame] main :is(.tw-input__icon, [class*='InputIcon']) :is(svg, .tw-svg) {
+  width: 16px !important;
+  height: 16px !important;
+  fill: currentColor !important;
+}
+/* Tables, Twitch's and the ones built of divs: gray 12px column names, rows on
+ * hairlines, the "nothing here" line in gray, no box around it. */
+html[data-tm][data-tm-frame] main :is(thead, [role='columnheader'], [role='rowgroup']:first-child) :is(*, p, span, div) {
+  font: 400 12px/16px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+}
+html[data-tm][data-tm-frame] main :is(tbody, [role='rowgroup']) :is(div, p, span):only-child:not(:has(*)) {
+  color: var(--tm-ink-3) !important;
+}
+html[data-tm][data-tm-frame] main :is(table, [role='table'], [role='grid']) {
+  border: 0 !important;
+}
+html[data-tm][data-tm-frame] main :is(tr, [role='row']) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--tm-line) !important;
+}
+/* Field captions are a <strong> above the field: small gray, like the palette's labels. */
+html[data-tm][data-tm-frame] main div:has(> strong):has(input, select, [role='combobox']) > strong {
+  display: block;
+  margin-bottom: 6px;
+  font: 400 12px/16px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+}
+/* Twitch's columns are sized for its own 17px text; fields get room for theirs. */
+html[data-tm][data-tm-frame] main .tw-col:has(input[type='text']):not(:has(.tw-col)) {
+  flex: 0 0 auto !important;
+  width: 148px !important;
+  max-width: none !important;
+}
+/* "Nothing here" lines: gray, plain, no box. */
+html[data-tm][data-tm-frame] main strong[data-test-selector] {
+  font: 400 13px/20px var(--tm-sans) !important;
+  color: var(--tm-ink-3) !important;
+}
+html[data-tm][data-tm-frame] main :is(div:has(> strong[data-test-selector]:only-child), div:has(> div > strong[data-test-selector]:only-child)) {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+/* Fields, the minimal way: no gray slab, just a hairline box on the ground, a little
+ * rounder than the chips, brighter when you're in it. No calendar glyphs: a date field
+ * still opens its picker when clicked. */
+html[data-tm][data-tm-frame] main :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea, .tw-select) {
+  height: 34px !important;
+  background: transparent !important;
+  border: 1px solid var(--tm-line-2) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: var(--tm-ink) !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  transition: border-color var(--tm-fast) var(--tm-ease);
+}
+html[data-tm][data-tm-frame] main textarea {
+  height: auto !important;
+  padding: 8px 12px !important;
+}
+html[data-tm][data-tm-frame] main :is(input, select, textarea, .tw-select):hover {
+  border-color: var(--tm-ink-3) !important;
+}
+html[data-tm][data-tm-frame] main :is(input, select, textarea, .tw-select):focus {
+  border-color: var(--tm-ink-2) !important;
+  background: transparent !important;
+  outline: none !important;
+}
+html[data-tm][data-tm-frame] main [class*='InputContainer']:not(:has(input[placeholder*='earch' i])) :is(.tw-input__icon, [class*='InputIcon']) {
+  display: none !important;
+}
+/* A search field keeps its glass, small and gray, and the words clear it. */
+html[data-tm][data-tm-frame] main [class*='InputContainer']:has(input[placeholder*='earch' i]) input {
+  padding-left: 34px !important;
+}
+/* Selects: the same box, Twitch's arrow quieted. */
+html[data-tm][data-tm-frame] main :is(select, .tw-select) {
+  appearance: none;
+  min-width: 120px;
+}
+html[data-tm][data-tm-frame] main :is(.tw-select ~ *, [class*='SelectIcon'], [class*='Select'] [class*='Icon']) :is(svg, .tw-svg) {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--tm-ink-3) !important;
+  fill: currentColor !important;
+}
